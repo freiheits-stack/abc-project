@@ -9,8 +9,28 @@ fn syntaxError()
 }
 
 fn parseTerm(): int;
-
 fn getReg(): int;
+fn parseFactor(): int;
+
+fn parseExpr(): int
+{
+    local left: int = parseTerm();
+    if (left < 0) {
+	return -1;
+    }
+    while (token.kind == PLUS) {
+	getToken();
+	local right: int = parseTerm();
+	if (right < 0) {
+	    printf("%u.%u expected term\n", token.pos.row, token.pos.col);
+	    assert(0);
+	}
+	local dest: int = getReg();
+	printf("\tadd %%%d, %%%d, %%%d\n", left, right, dest);
+	left = dest;
+    }
+    return left;
+}
 
 fn parseTerm(): int
 {
@@ -37,7 +57,7 @@ fn getReg(): int
     return reg++;
 }
 
-fn parseTerm(): int
+fn parseFactor(): int
 {
     if (token.kind == DECIMAL_LITERAL) {
 	local reg: int = getReg();
@@ -46,7 +66,7 @@ fn parseTerm(): int
 	return reg;
     } else if (token.kind == LPAREN) {
 	getToken();
-	local reg: int = perseExpr();
+	local reg: int = parseExpr();
 	if (reg < 0) {
 	    syntaxError();
 	}
@@ -56,6 +76,7 @@ fn parseTerm(): int
 	return -1;
     }
 }
+
 
 fn main()
 {
