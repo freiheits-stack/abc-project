@@ -2,6 +2,10 @@
 @ <stdlib.hdr>
 
 @ "expr.hdr"
+@ "string.hdr"
+
+fn stringToInt (str: String): int;
+fn intToString (dez: int): String;
 
 fn createBinaryExpr(kind: ExprKind, left: ->Expr, right: ->Expr): ->Expr
 {
@@ -12,16 +16,18 @@ fn createBinaryExpr(kind: ExprKind, left: ->Expr, right: ->Expr): ->Expr
     res->left = left;
     res->right = right;
 
+    local leftVal: int = stringToInt(left->decimal);
+    local rightVal: int = stringToInt(right->decimal);
     if (kind == EXPR_ADD) {
-	res->decimal = left->decimal + right->decimal;
+	res->decimal = intToString(leftVal + rightVal);
     } else if (kind == EXPR_MUL) {
-	res->decimal = left->decimal * right->decimal;
+	res->decimal = intToString(leftVal * rightVal);
     }
 
     return res;
 }
 
-fn createIntegerExpr(val: u64): ->Expr
+fn createIntegerExpr(val: String): ->Expr
 {
     local n: -> Expr = malloc(sizeof(*n));
     assert(n);
@@ -43,7 +49,7 @@ fn releaseExpr(expr: ->Expr)
 fn printExprTree(expr: ->Expr)
 {
     if (expr->kind == EXPR_INTEGER) {
-	printf("[%llu]", expr->decimal);
+	printf("[%s]", expr->decimal);
     } else if (expr->kind >= EXPR_ADD && expr->kind <= EXPR_MUL) {
 	printf("[ ");
 	switch (expr->kind) {
@@ -56,4 +62,51 @@ fn printExprTree(expr: ->Expr)
 	printExprTree(expr->right);
 	printf("] ");
     }
+}
+
+fn stringToInt (str: String): int
+{
+    local value: int = 0;
+    local i: int = 0;
+
+    while (str[i] != 0) {
+	value = value * 10 + (str[i] - '0');
+	i++;
+    }
+    return value;
+}
+
+fn intToString (dez: int): String
+{
+    local str: String;
+    local i: int = 0;
+
+    if (dez == 0) 
+    {
+	str[0] = '0';
+	str[1] = '\0';
+	return str;
+    }
+
+    while (dez > 0) 
+    {
+	str[i] = (dez % 10) + '0';
+	dez = dez / 10;
+	i++;
+    }
+    str[i] = '\0';
+
+    local left: int = 0;
+    local right: int = i - 1;
+
+    while (left < right) 
+    {
+	local temp: char = str[left];
+	str[left] = str[right];
+	str[right] = temp;
+
+	left++;
+	right--;
+    }
+    return str;
 }

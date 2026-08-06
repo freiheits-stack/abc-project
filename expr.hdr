@@ -1,3 +1,4 @@
+@ "string.hdr"
 
 enum ExprKind
 {
@@ -11,12 +12,12 @@ struct Expr
 {
     kind:		ExprKind;
     left, right:	->Expr;
-    decimal:		u64;
+    decimal:		String;
 };
 
 // constructors (caller becomes owner)
 extern fn createBinaryExpr(kind: ExprKind, left: ->Expr, right: ->Expr): ->Expr;
-extern fn createIntegerExpr(val: u64): -> Expr;
+extern fn createIntegerExpr(val: String): -> Expr;
 
 //destructor
 extern fn releaseExpr(expr: ->Expr);
